@@ -1,0 +1,335 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Deployment Guide - Diabetes Prediction Model</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.7.0/styles/default.min.css">
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            line-height: 1.6;
+            color: #333;
+            background-color: #f8f9fa;
+            padding-top: 2rem;
+        }
+        .header {
+            background-color: #0066cc;
+            color: white;
+            padding: 1.5rem 0;
+            border-radius: 10px;
+            margin-bottom: 2rem;
+        }
+        .content {
+            background-color: white;
+            border-radius: 10px;
+            padding: 2rem;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+            margin-bottom: 2rem;
+        }
+        h2 {
+            margin-top: 2rem;
+            margin-bottom: 1rem;
+            padding-bottom: 0.5rem;
+            border-bottom: 1px solid #dee2e6;
+            color: #0066cc;
+        }
+        h3 {
+            margin-top: 1.5rem;
+            color: #343a40;
+        }
+        pre {
+            background-color: #f8f9fa;
+            border-radius: 5px;
+            padding: 1rem;
+            margin-bottom: 1.5rem;
+        }
+        code {
+            color: #d63384;
+        }
+        .footer {
+            background-color: #343a40;
+            color: white;
+            padding: 2rem 0;
+            margin-top: 3rem;
+        }
+        .btn-primary {
+            background-color: #0066cc;
+            border-color: #0066cc;
+        }
+        .btn-primary:hover {
+            background-color: #0052a3;
+            border-color: #0052a3;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header text-center">
+            <h1>Deployment Guide</h1>
+            <p class="lead">Enhanced Clinical Diabetes Prediction Model</p>
+        </div>
+
+        <div class="content">
+            <p>This document provides detailed instructions for deploying the Enhanced Clinical Diabetes Prediction Model to various cloud platforms.</p>
+            
+            <h2>GitHub Deployment</h2>
+            <h3>Prerequisites</h3>
+            <ul>
+                <li>GitHub account</li>
+                <li>Git installed on your system</li>
+            </ul>
+
+            <h3>Steps</h3>
+            <ol>
+                <li>
+                    <strong>Create a new repository on GitHub</strong>
+                    <ul>
+                        <li>Go to <a href="https://github.com/new" target="_blank">GitHub</a></li>
+                        <li>Repository name: <code>diabetes-prediction-model</code></li>
+                        <li>Set to Public or Private as desired</li>
+                        <li>Click "Create repository"</li>
+                    </ul>
+                </li>
+                <li>
+                    <strong>Push your code to GitHub</strong>
+                    <pre><code class="language-bash"># Initialize Git (if not already done)
+git init
+
+# Add all files to the repository
+git add .
+
+# Commit the changes
+git commit -m "Initial commit: Enhanced Clinical Diabetes Prediction Model"
+
+# Add the remote repository URL
+git remote add origin https://github.com/soulrahulrk/diabetes-prediction-model.git
+
+# Push to GitHub
+git push -u origin main</code></pre>
+                </li>
+                <li>
+                    <strong>Verify your repository</strong>
+                    <ul>
+                        <li>Visit <a href="https://github.com/soulrahulrk/diabetes-prediction-model" target="_blank">https://github.com/soulrahulrk/diabetes-prediction-model</a></li>
+                        <li>Ensure all files are correctly uploaded</li>
+                    </ul>
+                </li>
+            </ol>
+
+            <h2>Render.com Deployment</h2>
+            <h3>Prerequisites</h3>
+            <ul>
+                <li>GitHub repository with your project</li>
+                <li>Render.com account</li>
+            </ul>
+
+            <h3>Steps</h3>
+            <ol>
+                <li>
+                    <strong>Sign up for Render.com</strong>
+                    <ul>
+                        <li>Go to <a href="https://render.com/" target="_blank">Render.com</a> and sign up</li>
+                    </ul>
+                </li>
+                <li>
+                    <strong>Create a new Web Service</strong>
+                    <ul>
+                        <li>Click "New +" and select "Web Service"</li>
+                        <li>Connect to your GitHub repository</li>
+                        <li>Configure your service:
+                            <ul>
+                                <li>Name: <code>diabetes-prediction</code></li>
+                                <li>Runtime: Python</li>
+                                <li>Build Command: <code>pip install -r requirements.txt</code></li>
+                                <li>Start Command: <code>gunicorn improved_app:app</code></li>
+                            </ul>
+                        </li>
+                        <li>Choose the free plan</li>
+                        <li>Click "Create Web Service"</li>
+                    </ul>
+                </li>
+                <li>
+                    <strong>Access your deployed app</strong>
+                    <ul>
+                        <li>Render will provide a URL for your application</li>
+                        <li>Example: https://diabetes-prediction.onrender.com</li>
+                    </ul>
+                </li>
+            </ol>
+
+            <h2>PythonAnywhere Deployment</h2>
+            <h3>Prerequisites</h3>
+            <ul>
+                <li>PythonAnywhere account</li>
+            </ul>
+
+            <h3>Steps</h3>
+            <ol>
+                <li>
+                    <strong>Sign up for PythonAnywhere</strong>
+                    <ul>
+                        <li>Go to <a href="https://www.pythonanywhere.com/" target="_blank">PythonAnywhere.com</a> and sign up</li>
+                    </ul>
+                </li>
+                <li>
+                    <strong>Upload your project files</strong>
+                    <ul>
+                        <li>Create a ZIP archive of your project</li>
+                        <li>Upload it to PythonAnywhere</li>
+                        <li>Extract the files</li>
+                    </ul>
+                </li>
+                <li>
+                    <strong>Set up a virtual environment</strong>
+                    <pre><code class="language-bash">mkvirtualenv --python=python3.10 diabetes_env
+cd diabetes_app
+pip install -r requirements.txt</code></pre>
+                </li>
+                <li>
+                    <strong>Configure a web app</strong>
+                    <ul>
+                        <li>Go to the Web tab</li>
+                        <li>Add a new web app</li>
+                        <li>Choose "Manual configuration" and Python 3.10</li>
+                        <li>Set the path to your app</li>
+                    </ul>
+                </li>
+                <li>
+                    <strong>Configure the WSGI file</strong>
+                    <ul>
+                        <li>Edit the WSGI file to import your app</li>
+                        <li>Ensure it points to the correct directory</li>
+                    </ul>
+                </li>
+                <li><strong>Reload your web app</strong></li>
+            </ol>
+
+            <h2>Hugging Face Spaces Deployment</h2>
+            <h3>Prerequisites</h3>
+            <ul>
+                <li>Hugging Face account</li>
+            </ul>
+
+            <h3>Steps</h3>
+            <ol>
+                <li>
+                    <strong>Sign up for Hugging Face</strong>
+                    <ul>
+                        <li>Go to <a href="https://huggingface.co/" target="_blank">Hugging Face</a> and create an account</li>
+                    </ul>
+                </li>
+                <li>
+                    <strong>Create a new Space</strong>
+                    <ul>
+                        <li>Go to <a href="https://huggingface.co/spaces" target="_blank">https://huggingface.co/spaces</a></li>
+                        <li>Click "Create new Space"</li>
+                        <li>Configure your Space:
+                            <ul>
+                                <li>Name: <code>diabetes-prediction-app</code></li>
+                                <li>License: Choose appropriate license</li>
+                                <li>SDK: Streamlit</li>
+                                <li>Hardware: CPU</li>
+                            </ul>
+                        </li>
+                    </ul>
+                </li>
+                <li>
+                    <strong>Upload your files</strong>
+                    <ul>
+                        <li>Upload app_streamlit.py (rename to app.py)</li>
+                        <li>Upload requirements.txt</li>
+                        <li>Upload models/ directory</li>
+                        <li>Upload README.md</li>
+                    </ul>
+                </li>
+                <li>
+                    <strong>Access your app</strong>
+                    <ul>
+                        <li>Hugging Face will build and deploy your app</li>
+                        <li>Access it at https://huggingface.co/spaces/yourusername/diabetes-prediction-app</li>
+                    </ul>
+                </li>
+            </ol>
+
+            <h2>Google Cloud Run Deployment</h2>
+            <h3>Prerequisites</h3>
+            <ul>
+                <li>Google Cloud account</li>
+                <li>Google Cloud SDK installed</li>
+            </ul>
+
+            <h3>Steps</h3>
+            <ol>
+                <li>
+                    <strong>Sign up for Google Cloud</strong>
+                    <ul>
+                        <li>Go to <a href="https://cloud.google.com/" target="_blank">Google Cloud</a></li>
+                    </ul>
+                </li>
+                <li>
+                    <strong>Install Google Cloud SDK</strong>
+                    <ul>
+                        <li>Download from <a href="https://cloud.google.com/sdk/docs/install" target="_blank">https://cloud.google.com/sdk/docs/install</a></li>
+                    </ul>
+                </li>
+                <li>
+                    <strong>Authenticate with Google Cloud</strong>
+                    <pre><code class="language-bash">gcloud auth login</code></pre>
+                </li>
+                <li>
+                    <strong>Create a new project</strong>
+                    <pre><code class="language-bash">gcloud projects create diabetes-prediction-app
+gcloud config set project diabetes-prediction-app</code></pre>
+                </li>
+                <li>
+                    <strong>Enable Cloud Run API</strong>
+                    <pre><code class="language-bash">gcloud services enable run.googleapis.com</code></pre>
+                </li>
+                <li>
+                    <strong>Build and deploy your container</strong>
+                    <pre><code class="language-bash">gcloud builds submit --tag gcr.io/diabetes-prediction-app/diabetes-app
+gcloud run deploy diabetes-app --image gcr.io/diabetes-prediction-app/diabetes-app --platform managed --region us-central1 --allow-unauthenticated</code></pre>
+                </li>
+                <li>
+                    <strong>Access your app</strong>
+                    <ul>
+                        <li>Google will provide a URL for your deployed application</li>
+                    </ul>
+                </li>
+            </ol>
+        </div>
+
+        <div class="text-center mb-5">
+            <a href="../index.html" class="btn btn-primary me-2">Back to Home</a>
+            <a href="https://github.com/soulrahulrk/diabetes-prediction-model" class="btn btn-outline-primary">View on GitHub</a>
+        </div>
+    </div>
+
+    <div class="footer">
+        <div class="container">
+            <div class="row">
+                <div class="col-md-6">
+                    <h4>Enhanced Clinical Diabetes Prediction Model</h4>
+                    <p>A project by soulrahulrk</p>
+                </div>
+                <div class="col-md-6 text-md-end">
+                    <a href="https://github.com/soulrahulrk/diabetes-prediction-model" class="text-white me-3">GitHub</a>
+                    <a href="../index.html" class="text-white">Home</a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.7.0/highlight.min.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', (event) => {
+            document.querySelectorAll('pre code').forEach((el) => {
+                hljs.highlightElement(el);
+            });
+        });
+    </script>
+</body>
+</html>
