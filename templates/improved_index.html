@@ -1,0 +1,741 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Advanced Clinical Diabetes Risk Assessment</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-datalabels"></script>
+    <style>
+        :root {
+            --primary-color: #0d6efd;
+            --primary-light: #e6f0ff;
+            --secondary-color: #6c757d;
+            --success-color: #28a745;
+            --warning-color: #ffc107;
+            --danger-color: #dc3545;
+            --info-color: #17a2b8;
+            --light-color: #f8f9fa;
+        }
+        
+        body {
+            background-color: var(--light-color);
+            color: #333;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        .container {
+            max-width: 900px;
+        }
+        
+        .header {
+            background: linear-gradient(135deg, var(--primary-color), #0891b2);
+            color: white;
+            padding: 2rem 0;
+            margin-bottom: 2rem;
+            border-radius: 0 0 1rem 1rem;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+        
+        .form-card, .result-card {
+            background-color: #fff;
+            border-radius: 1rem;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            padding: 2rem;
+            margin-bottom: 2rem;
+            transition: all 0.3s ease;
+        }
+        
+        .form-card:hover, .result-card:hover {
+            box-shadow: 0 8px 15px rgba(0, 0, 0, 0.1);
+            transform: translateY(-5px);
+        }
+        
+        .form-control, .form-select {
+            border-radius: 0.5rem;
+            padding: 0.75rem 1rem;
+            border: 1px solid #ddd;
+            transition: all 0.3s;
+        }
+        
+        .form-control:focus, .form-select:focus {
+            border-color: var(--primary-color);
+            box-shadow: 0 0 0 0.25rem rgba(13, 110, 253, 0.15);
+        }
+        
+        .btn-primary {
+            background-color: var(--primary-color);
+            border: none;
+            border-radius: 0.5rem;
+            padding: 0.75rem 1.5rem;
+            font-weight: 600;
+            transition: all 0.3s;
+        }
+        
+        .btn-primary:hover {
+            background-color: #0b5ed7;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+        }
+        
+        .btn-outline-secondary {
+            border-radius: 0.5rem;
+            padding: 0.75rem 1.5rem;
+            font-weight: 600;
+            transition: all 0.3s;
+        }
+        
+        .info-icon {
+            color: var(--primary-color);
+            font-size: 1rem;
+            cursor: pointer;
+        }
+        
+        .form-label {
+            font-weight: 500;
+            margin-bottom: 0.5rem;
+        }
+        
+        .result-heading {
+            color: var(--primary-color);
+            font-weight: 700;
+            margin-bottom: 1.5rem;
+        }
+        
+        .risk-gauge {
+            height: 200px;
+            position: relative;
+            margin: 2rem 0;
+        }
+        
+        .feature-importance {
+            margin-top: 2rem;
+        }
+        
+        .factor-card {
+            border-radius: 0.75rem;
+            padding: 1rem;
+            margin-bottom: 1rem;
+            transition: all 0.3s;
+        }
+        
+        .normal {
+            background-color: rgba(40, 167, 69, 0.1);
+            border-left: 4px solid var(--success-color);
+        }
+        
+        .warning {
+            background-color: rgba(255, 193, 7, 0.1);
+            border-left: 4px solid var(--warning-color);
+        }
+        
+        .danger {
+            background-color: rgba(220, 53, 69, 0.1);
+            border-left: 4px solid var(--danger-color);
+        }
+        
+        .recommendation-card {
+            background-color: rgba(13, 110, 253, 0.1);
+            border-radius: 0.75rem;
+            padding: 1.5rem;
+            margin-top: 1.5rem;
+            border-left: 4px solid var(--primary-color);
+        }
+        
+        .factor-title {
+            font-weight: 600;
+            display: flex;
+            justify-content: space-between;
+        }
+        
+        .factor-value {
+            font-weight: 500;
+        }
+        
+        .status-badge {
+            padding: 0.25rem 0.75rem;
+            border-radius: 1rem;
+            font-size: 0.85rem;
+            font-weight: 600;
+        }
+        
+        .status-normal {
+            background-color: var(--success-color);
+            color: white;
+        }
+        
+        .status-warning {
+            background-color: var(--warning-color);
+            color: black;
+        }
+        
+        .status-danger {
+            background-color: var(--danger-color);
+            color: white;
+        }
+        
+        .tooltip-inner {
+            max-width: 300px;
+        }
+        
+        .risk-circle {
+            width: 150px;
+            height: 150px;
+            border-radius: 50%;
+            margin: 0 auto;
+            position: relative;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border: 10px solid;
+        }
+        
+        .risk-low {
+            border-color: var(--success-color);
+        }
+        
+        .risk-moderate {
+            border-color: var(--warning-color);
+        }
+        
+        .risk-high {
+            border-color: var(--danger-color);
+        }
+        
+        .risk-level {
+            font-size: 1.5rem;
+            font-weight: 700;
+        }
+        
+        .risk-percentage {
+            font-size: 1.25rem;
+            font-weight: 700;
+        }
+        
+        .risk-score-container {
+            text-align: center;
+        }
+        
+        .feature-value {
+            font-size: 1.25rem;
+            font-weight: 700;
+        }
+        
+        .about-section {
+            background-color: #fff;
+            border-radius: 1rem;
+            padding: 2rem;
+            margin-bottom: 2rem;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+        
+        .chart-container {
+            position: relative;
+            height: 250px;
+            margin: 2rem 0;
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <div class="container text-center">
+            <h1><i class="bi bi-heart-pulse me-2"></i>Advanced Clinical Diabetes Risk Assessment</h1>
+            <p class="lead mb-0">Clinically validated model with enhanced features for precise diabetes risk prediction</p>
+        </div>
+    </div>
+    
+    <div class="container">
+        <div class="form-card" id="input-form">
+            <h2 class="mb-4"><i class="bi bi-clipboard2-data me-2"></i>Patient Information</h2>
+            <form id="diabetes-form">
+                <div class="row">
+                    <div class="col-md-6 mb-3">
+                        <label for="glucose" class="form-label">
+                            Glucose (mg/dL)
+                            <span class="info-icon" data-bs-toggle="tooltip" title="Fasting blood glucose level in mg/dL. Normal: <100, Prediabetic: 100-125, Diabetic: >125">
+                                <i class="bi bi-info-circle"></i>
+                            </span>
+                        </label>
+                        <input type="number" class="form-control" id="glucose" name="glucose" min="70" max="300" required>
+                        <div class="form-text">Normal range: 70-99 mg/dL</div>
+                    </div>
+                    
+                    <div class="col-md-6 mb-3">
+                        <label for="bloodPressure" class="form-label">
+                            Blood Pressure (mm Hg)
+                            <span class="info-icon" data-bs-toggle="tooltip" title="Diastolic blood pressure in mm Hg. Normal: <80, Elevated: 80-89, High: >90">
+                                <i class="bi bi-info-circle"></i>
+                            </span>
+                        </label>
+                        <input type="number" class="form-control" id="bloodPressure" name="bloodPressure" min="40" max="130" required>
+                        <div class="form-text">Normal range: 60-80 mm Hg</div>
+                    </div>
+                </div>
+                
+                <div class="row">
+                    <div class="col-md-6 mb-3">
+                        <label for="skinThickness" class="form-label">
+                            Skin Thickness (mm)
+                            <span class="info-icon" data-bs-toggle="tooltip" title="Triceps skin fold thickness in mm, measure of body fat">
+                                <i class="bi bi-info-circle"></i>
+                            </span>
+                        </label>
+                        <input type="number" class="form-control" id="skinThickness" name="skinThickness" min="0" max="100" required>
+                        <div class="form-text">Average range: 15-35 mm</div>
+                    </div>
+                    
+                    <div class="col-md-6 mb-3">
+                        <label for="insulin" class="form-label">
+                            Insulin (μU/ml)
+                            <span class="info-icon" data-bs-toggle="tooltip" title="2-Hour serum insulin level in μU/ml">
+                                <i class="bi bi-info-circle"></i>
+                            </span>
+                        </label>
+                        <input type="number" class="form-control" id="insulin" name="insulin" min="0" max="850" required>
+                        <div class="form-text">Normal fasting range: 2-25 μU/ml</div>
+                    </div>
+                </div>
+                
+                <div class="row">
+                    <div class="col-md-6 mb-3">
+                        <label for="bmi" class="form-label">
+                            BMI (kg/m²)
+                            <span class="info-icon" data-bs-toggle="tooltip" title="Body Mass Index in kg/m². Underweight: <18.5, Normal: 18.5-24.9, Overweight: 25-29.9, Obese: >30">
+                                <i class="bi bi-info-circle"></i>
+                            </span>
+                        </label>
+                        <input type="number" class="form-control" id="bmi" name="bmi" min="10" max="70" step="0.1" required>
+                        <div class="form-text">Normal range: 18.5-24.9 kg/m²</div>
+                    </div>
+                    
+                    <div class="col-md-6 mb-3">
+                        <label for="diabetesPedigree" class="form-label">
+                            Diabetes Pedigree Function
+                            <span class="info-icon" data-bs-toggle="tooltip" title="Diabetes hereditary score based on family history">
+                                <i class="bi bi-info-circle"></i>
+                            </span>
+                        </label>
+                        <input type="number" class="form-control" id="diabetesPedigree" name="diabetesPedigree" min="0" max="2.5" step="0.001" required>
+                        <div class="form-text">Higher values indicate stronger hereditary risk</div>
+                    </div>
+                </div>
+                
+                <div class="row">
+                    <div class="col-md-4 mb-3">
+                        <label for="age" class="form-label">
+                            Age (years)
+                            <span class="info-icon" data-bs-toggle="tooltip" title="Patient's age in years">
+                                <i class="bi bi-info-circle"></i>
+                            </span>
+                        </label>
+                        <input type="number" class="form-control" id="age" name="age" min="10" max="120" required>
+                    </div>
+                    
+                    <div class="col-md-4 mb-3">
+                        <label for="pregnancies" class="form-label">
+                            Pregnancies
+                            <span class="info-icon" data-bs-toggle="tooltip" title="Number of times pregnant (0 for males)">
+                                <i class="bi bi-info-circle"></i>
+                            </span>
+                        </label>
+                        <input type="number" class="form-control" id="pregnancies" name="pregnancies" min="0" max="20" required>
+                    </div>
+                    
+                    <div class="col-md-4 mb-3">
+                        <label for="gender" class="form-label">
+                            Gender
+                            <span class="info-icon" data-bs-toggle="tooltip" title="Patient's gender">
+                                <i class="bi bi-info-circle"></i>
+                            </span>
+                        </label>
+                        <select class="form-select" id="gender" name="gender" required>
+                            <option value="" selected disabled>Select gender</option>
+                            <option value="0">Male</option>
+                            <option value="1">Female</option>
+                        </select>
+                    </div>
+                </div>
+                
+                <div class="row">
+                    <div class="col-md-6 mb-3">
+                        <label for="familyHistory" class="form-label">
+                            Family History
+                            <span class="info-icon" data-bs-toggle="tooltip" title="Family history of diabetes">
+                                <i class="bi bi-info-circle"></i>
+                            </span>
+                        </label>
+                        <select class="form-select" id="familyHistory" name="familyHistory" required>
+                            <option value="" selected disabled>Select option</option>
+                            <option value="0">No family history</option>
+                            <option value="1">Has family history</option>
+                        </select>
+                    </div>
+                    
+                    <div class="col-md-6 mb-3">
+                        <label for="physicalActivity" class="form-label">
+                            Physical Activity Level
+                            <span class="info-icon" data-bs-toggle="tooltip" title="Level of physical activity (0-5)">
+                                <i class="bi bi-info-circle"></i>
+                            </span>
+                        </label>
+                        <select class="form-select" id="physicalActivity" name="physicalActivity" required>
+                            <option value="" selected disabled>Select activity level</option>
+                            <option value="0">None</option>
+                            <option value="1">Very Low</option>
+                            <option value="2">Low</option>
+                            <option value="3">Moderate</option>
+                            <option value="4">High</option>
+                            <option value="5">Very High</option>
+                        </select>
+                    </div>
+                </div>
+                
+                <div class="d-flex justify-content-between mt-4">
+                    <div>
+                        <button type="button" class="btn btn-outline-secondary" id="reset-btn">
+                            <i class="bi bi-arrow-counterclockwise me-2"></i>Reset
+                        </button>
+                        <button type="button" class="btn btn-outline-info ms-2" id="sample-btn">
+                            <i class="bi bi-database-fill me-2"></i>Load Sample
+                        </button>
+                    </div>
+                    <button type="submit" class="btn btn-primary" id="predict-btn">
+                        <i class="bi bi-activity me-2"></i>Analyze Risk
+                    </button>
+                </div>
+            </form>
+        </div>
+        
+        <div class="result-card d-none" id="result-section">
+            <h2 class="result-heading text-center"><i class="bi bi-clipboard2-check me-2"></i>Diabetes Risk Assessment Results</h2>
+            
+            <div class="row mb-4">
+                <div class="col-md-6">
+                    <div class="risk-score-container">
+                        <div class="risk-circle" id="risk-circle">
+                            <div>
+                                <div class="risk-level" id="risk-level">Loading...</div>
+                                <div class="risk-percentage" id="risk-percentage">0%</div>
+                            </div>
+                        </div>
+                        <h3 class="mt-3" id="risk-text">Analyzing...</h3>
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <div class="chart-container">
+                        <canvas id="feature-importance-chart"></canvas>
+                    </div>
+                </div>
+            </div>
+            
+            <h3 class="mb-3"><i class="bi bi-clipboard2-pulse me-2"></i>Clinical Analysis</h3>
+            <div id="clinical-factors">
+                <!-- Clinical factors will be inserted here -->
+            </div>
+            
+            <div class="recommendation-card">
+                <h4><i class="bi bi-lightbulb me-2"></i>Recommendations</h4>
+                <p id="recommendation-text">Analyzing your data to provide recommendations...</p>
+            </div>
+            
+            <div class="d-flex justify-content-center mt-4">
+                <button type="button" class="btn btn-primary" id="back-btn">
+                    <i class="bi bi-arrow-left me-2"></i>Back to Assessment
+                </button>
+            </div>
+        </div>
+        
+        <div class="about-section">
+            <h3><i class="bi bi-info-circle me-2"></i>About This Assessment Tool</h3>
+            <p>This advanced diabetes risk assessment tool uses a clinically enhanced neural network model trained on comprehensive Indian diabetes dataset with 50,000+ records. The model incorporates the latest medical guidelines to provide a more accurate assessment of diabetes risk.</p>
+            <p>The assessment considers not only traditional factors like glucose levels and BMI but also includes important clinical context such as family history and physical activity level, which are significant risk factors according to medical research.</p>
+            <p><strong>Note:</strong> This tool is designed for screening purposes only and should not replace professional medical advice. Always consult with a healthcare professional for diagnosis and treatment.</p>
+        </div>
+    </div>
+    
+    <footer class="bg-dark text-light py-4 mt-5">
+        <div class="container text-center">
+            <p class="mb-1">© 2023 Advanced Diabetes Risk Assessment Tool</p>
+            <p class="small">Developed with clinically validated approach and enhanced neural network technology</p>
+        </div>
+    </footer>
+    
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        // Enable tooltips
+        document.addEventListener('DOMContentLoaded', function() {
+            var tooltipTriggerList = [].slice.call(document.querySelectorAll('[data-bs-toggle="tooltip"]'));
+            var tooltipList = tooltipTriggerList.map(function (tooltipTriggerEl) {
+                return new bootstrap.Tooltip(tooltipTriggerEl);
+            });
+            
+            const form = document.getElementById('diabetes-form');
+            const resetBtn = document.getElementById('reset-btn');
+            const backBtn = document.getElementById('back-btn');
+            const sampleBtn = document.getElementById('sample-btn');
+            const inputForm = document.getElementById('input-form');
+            const resultSection = document.getElementById('result-section');
+            
+            // Reset form
+            resetBtn.addEventListener('click', function() {
+                form.reset();
+            });
+            
+            // Go back to form
+            backBtn.addEventListener('click', function() {
+                resultSection.classList.add('d-none');
+                inputForm.classList.remove('d-none');
+            });
+            
+            // Load sample data
+            sampleBtn.addEventListener('click', function() {
+                fetch('/api/sample')
+                .then(response => response.json())
+                .then(data => {
+                    const sampleData = data.moderate_risk; // Using moderate risk sample
+                    
+                    // Set form values
+                    document.getElementById('glucose').value = sampleData.glucose;
+                    document.getElementById('bloodPressure').value = sampleData.blood_pressure;
+                    document.getElementById('bmi').value = sampleData.bmi;
+                    document.getElementById('age').value = sampleData.age;
+                    document.getElementById('familyHistory').value = sampleData.family_history;
+                    
+                    // Set physical activity based on value
+                    const physicalActivitySelect = document.getElementById('physicalActivity');
+                    if (sampleData.physical_activity === 'Low') {
+                        physicalActivitySelect.value = '2';
+                    } else if (sampleData.physical_activity === 'Moderate') {
+                        physicalActivitySelect.value = '3';
+                    } else {
+                        physicalActivitySelect.value = '4';
+                    }
+                    
+                    // Set gender
+                    document.getElementById('gender').value = sampleData.gender === 'Male' ? '0' : '1';
+                    
+                    // Set defaults for other fields
+                    document.getElementById('skinThickness').value = '30';
+                    document.getElementById('insulin').value = '150';
+                    document.getElementById('diabetesPedigree').value = '0.5';
+                    document.getElementById('pregnancies').value = sampleData.gender === 'Female' ? '2' : '0';
+                })
+                .catch(error => console.error('Error loading sample data:', error));
+            });
+            
+            // Submit form
+            form.addEventListener('submit', function(e) {
+                e.preventDefault();
+                
+                // Show loading state
+                document.getElementById('predict-btn').innerHTML = '<span class="spinner-border spinner-border-sm me-2" role="status" aria-hidden="true"></span>Analyzing...';
+                document.getElementById('predict-btn').disabled = true;
+                
+                // Get form data
+                const formData = new FormData(form);
+                const jsonData = {};
+                
+                // Map form field names to what the server expects
+                const fieldMapping = {
+                    'glucose': 'glucose',
+                    'bloodPressure': 'blood_pressure',
+                    'skinThickness': 'skin_thickness',
+                    'insulin': 'insulin',
+                    'bmi': 'bmi',
+                    'diabetesPedigree': 'diabetes_pedigree',
+                    'age': 'age',
+                    'pregnancies': 'pregnancies',
+                    'gender': 'gender',
+                    'familyHistory': 'family_history',
+                    'physicalActivity': 'physical_activity'
+                };
+                
+                for (const [key, value] of formData.entries()) {
+                    const serverKey = fieldMapping[key] || key;
+                    jsonData[serverKey] = parseFloat(value);
+                }
+                
+                // Send data to API
+                fetch('/predict', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify(jsonData)
+                })
+                .then(response => {
+                    if (!response.ok) {
+                        throw new Error('Network response was not ok');
+                    }
+                    return response.json();
+                })
+                .then(data => {
+                    // Display results
+                    displayResults(data);
+                    
+                    // Hide form, show results
+                    inputForm.classList.add('d-none');
+                    resultSection.classList.remove('d-none');
+                    
+                    // Reset button state
+                    document.getElementById('predict-btn').innerHTML = '<i class="bi bi-activity me-2"></i>Analyze Risk';
+                    document.getElementById('predict-btn').disabled = false;
+                    
+                    // Scroll to results
+                    resultSection.scrollIntoView({ behavior: 'smooth' });
+                })
+                .catch(error => {
+                    console.error('Error:', error);
+                    alert('An error occurred. Please try again.');
+                    
+                    // Reset button state
+                    document.getElementById('predict-btn').innerHTML = '<i class="bi bi-activity me-2"></i>Analyze Risk';
+                    document.getElementById('predict-btn').disabled = false;
+                });
+            });
+            
+            function displayResults(data) {
+                if (!data.success) {
+                    alert('Error: ' + data.error);
+                    return;
+                }
+                
+                // Update risk circle
+                const riskCircle = document.getElementById('risk-circle');
+                const riskLevel = document.getElementById('risk-level');
+                const riskPercentage = document.getElementById('risk-percentage');
+                const riskText = document.getElementById('risk-text');
+                
+                // Remove existing classes
+                riskCircle.classList.remove('risk-low', 'risk-moderate', 'risk-high');
+                
+                // Set risk level based on probability
+                const risk = data.probability;
+                const riskPercentageValue = Math.round(risk * 100);
+                
+                // Add risk class and text based on risk_level from response
+                riskCircle.classList.add(`risk-${data.risk_level.toLowerCase()}`);
+                riskLevel.innerText = `${data.risk_level} Risk`;
+                riskText.innerText = `${data.risk_level} Risk of Diabetes`;
+                
+                riskPercentage.innerText = `${riskPercentageValue}%`;
+                
+                // Display clinical insights
+                displayClinicalFactors(data.clinical_insights);
+                
+                // Display recommendations
+                const recommendationsHTML = data.recommendations.map(rec => `<li>${rec}</li>`).join('');
+                document.getElementById('recommendation-text').innerHTML = `<ul>${recommendationsHTML}</ul>`;
+                
+                // Display feature importance chart
+                const featureImportanceArray = [];
+                for (const [feature, importance] of Object.entries(data.feature_importance)) {
+                    featureImportanceArray.push({
+                        feature: feature,
+                        importance: importance
+                    });
+                }
+                displayFeatureImportanceChart(featureImportanceArray);
+            }
+            
+            function displayClinicalFactors(clinicalInsights) {
+                const clinicalFactorsContainer = document.getElementById('clinical-factors');
+                clinicalFactorsContainer.innerHTML = '';
+                
+                clinicalInsights.forEach(insight => {
+                    let statusClass = 'normal';
+                    let statusBadgeClass = 'status-normal';
+                    
+                    // Determine status class based on insight type
+                    if (insight.type === 'info') {
+                        statusClass = 'normal';
+                        statusBadgeClass = 'status-normal';
+                    } else if (insight.type === 'caution') {
+                        statusClass = 'warning';
+                        statusBadgeClass = 'status-warning';
+                    } else if (insight.type === 'warning' || insight.type === 'danger') {
+                        statusClass = 'danger';
+                        statusBadgeClass = 'status-danger';
+                    }
+                    
+                    // Create factor card
+                    const factorCard = document.createElement('div');
+                    factorCard.className = `factor-card ${statusClass}`;
+                    
+                    factorCard.innerHTML = `
+                        <div class="factor-title">
+                            ${insight.message}
+                            <span class="status-badge ${statusBadgeClass}">${insight.type.toUpperCase()}</span>
+                        </div>
+                        <div class="mt-2">
+                            <span class="text-muted">${insight.recommendation}</span>
+                        </div>
+                    `;
+                    
+                    clinicalFactorsContainer.appendChild(factorCard);
+                });
+            }
+            
+            function displayFeatureImportanceChart(featureImportance) {
+                // If feature importance is provided, create a chart
+                if (featureImportance && Array.isArray(featureImportance) && featureImportance.length > 0) {
+                    const ctx = document.getElementById('feature-importance-chart').getContext('2d');
+                    
+                    // Sort by importance
+                    featureImportance.sort((a, b) => b.importance - a.importance);
+                    
+                    // Take top 5 features
+                    const topFeatures = featureImportance.slice(0, 5);
+                    
+                    const labels = topFeatures.map(f => {
+                        // Format feature name for better display
+                        const name = f.feature
+                            .replace('_mg/dL', '')
+                            .replace('_mmHg', '')
+                            .replace('_Binary', '')
+                            .replace('_', ' ');
+                        return name;
+                    });
+                    const data = topFeatures.map(f => f.importance);
+                    
+                    // Create chart
+                    new Chart(ctx, {
+                        type: 'bar',
+                        data: {
+                            labels: labels,
+                            datasets: [{
+                                label: 'Feature Importance',
+                                data: data,
+                                backgroundColor: 'rgba(13, 110, 253, 0.7)',
+                                borderColor: 'rgba(13, 110, 253, 1)',
+                                borderWidth: 1
+                            }]
+                        },
+                        options: {
+                            indexAxis: 'y',
+                            scales: {
+                                x: {
+                                    beginAtZero: true
+                                }
+                            },
+                            plugins: {
+                                title: {
+                                    display: true,
+                                    text: 'Top Risk Factors'
+                                },
+                                legend: {
+                                    display: false
+                                }
+                            }
+                        }
+                    });
+                } else {
+                    console.log('No feature importance data available');
+                }
+            }
+        });
+    </script>
+</body>
+</html>

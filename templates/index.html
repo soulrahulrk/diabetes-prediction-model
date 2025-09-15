@@ -1,0 +1,629 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Clinical Diabetes Risk Assessment</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css">
+    <style>
+        :root {
+            --primary-color: #0d6efd;
+            --primary-light: #e6f0ff;
+            --secondary-color: #6c757d;
+            --success-color: #28a745;
+            --warning-color: #ffc107;
+            --danger-color: #dc3545;
+            --info-color: #17a2b8;
+            --light-color: #f8f9fa;
+        }
+        
+        body {
+            background-color: var(--light-color);
+            color: #333;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        .container {
+            max-width: 900px;
+        }
+        
+        .header {
+            background: linear-gradient(135deg, var(--primary-color), #0891b2);
+            color: white;
+            padding: 2rem 0;
+            margin-bottom: 2rem;
+            border-radius: 0 0 1rem 1rem;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+        
+        .form-card, .result-card {
+            background: white;
+            border-radius: 1rem;
+            box-shadow: 0 0.5rem 1rem rgba(0, 0, 0, 0.1);
+            padding: 2rem;
+            margin-bottom: 2rem;
+            border-top: 5px solid var(--primary-color);
+        }
+        
+        .form-section {
+            margin-bottom: 1.5rem;
+            padding-bottom: 1.5rem;
+            border-bottom: 1px solid #eee;
+        }
+        
+        .form-section:last-child {
+            border-bottom: none;
+        }
+        
+        .section-title {
+            color: var(--primary-color);
+            margin-bottom: 1rem;
+            display: flex;
+            align-items: center;
+        }
+        
+        .section-title i {
+            margin-right: 0.5rem;
+        }
+        
+        .result-card {
+            display: none;
+        }
+        
+        .risk-meter {
+            width: 100%;
+            height: 2rem;
+            background: #e9ecef;
+            border-radius: 1rem;
+            overflow: hidden;
+            margin: 1rem 0;
+            box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.1);
+        }
+        
+        .risk-level {
+            height: 100%;
+            width: 0%;
+            transition: width 1s ease-in-out;
+        }
+        
+        .form-label {
+            font-weight: 500;
+            color: #495057;
+        }
+        
+        .form-control:focus, .form-select:focus {
+            border-color: var(--primary-color);
+            box-shadow: 0 0 0 0.25rem rgba(13, 110, 253, 0.25);
+        }
+        
+        .btn-primary {
+            background: linear-gradient(135deg, var(--primary-color), #0891b2);
+            border: none;
+            padding: 0.75rem 2rem;
+            font-weight: 500;
+            transition: all 0.3s ease;
+        }
+        
+        .btn-primary:hover {
+            background: linear-gradient(135deg, #0b5ed7, #0672a0);
+            transform: translateY(-2px);
+        }
+        
+        .btn-outline-secondary {
+            border-color: var(--secondary-color);
+            color: var(--secondary-color);
+            background: transparent;
+        }
+        
+        .btn-outline-secondary:hover {
+            background-color: var(--secondary-color);
+            color: white;
+        }
+        
+        .feature-importance {
+            margin-top: 1rem;
+        }
+        
+        .factor-bar {
+            height: 1.5rem;
+            background: #e9ecef;
+            border-radius: 0.75rem;
+            margin: 0.5rem 0;
+            overflow: hidden;
+        }
+        
+        .factor-value {
+            height: 100%;
+            background: linear-gradient(135deg, var(--primary-color), #0891b2);
+            border-radius: 0.75rem;
+            transition: width 1s ease-in-out;
+        }
+        
+        .clinical-insight {
+            padding: 1rem;
+            margin-bottom: 1rem;
+            border-radius: 0.5rem;
+        }
+        
+        .clinical-insight.warning {
+            background-color: #fff3cd;
+            border-left: 4px solid var(--warning-color);
+        }
+        
+        .clinical-insight.danger {
+            background-color: #f8d7da;
+            border-left: 4px solid var(--danger-color);
+        }
+        
+        .clinical-insight.caution {
+            background-color: #fff3cd;
+            border-left: 4px solid #fd7e14;
+        }
+        
+        .clinical-insight.info {
+            background-color: #cff4fc;
+            border-left: 4px solid var(--info-color);
+        }
+        
+        .recommendation-item {
+            display: flex;
+            align-items: flex-start;
+            margin-bottom: 0.75rem;
+        }
+        
+        .recommendation-item i {
+            color: var(--primary-color);
+            margin-right: 0.75rem;
+            margin-top: 0.25rem;
+        }
+        
+        .risk-badge {
+            display: inline-block;
+            padding: 0.5rem 1rem;
+            border-radius: 2rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            font-size: 0.9rem;
+        }
+        
+        .risk-badge.low {
+            background-color: rgba(40, 167, 69, 0.2);
+            color: var(--success-color);
+        }
+        
+        .risk-badge.moderate {
+            background-color: rgba(255, 193, 7, 0.2);
+            color: #d97706;
+        }
+        
+        .risk-badge.high {
+            background-color: rgba(220, 53, 69, 0.2);
+            color: var(--danger-color);
+        }
+        
+        .risk-details {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-top: 1rem;
+        }
+        
+        .risk-stat {
+            text-align: center;
+            flex: 1;
+            padding: 1rem;
+            border-radius: 0.5rem;
+            background: var(--primary-light);
+            margin: 0 0.5rem;
+        }
+        
+        .risk-stat h4 {
+            font-size: 1.25rem;
+            margin-bottom: 0.5rem;
+            color: var(--primary-color);
+        }
+        
+        .risk-stat p {
+            margin: 0;
+            font-size: 2rem;
+            font-weight: 700;
+        }
+        
+        .factor-container {
+            margin-bottom: 1.5rem;
+        }
+        
+        .tooltip-icon {
+            color: var(--secondary-color);
+            cursor: help;
+            margin-left: 0.25rem;
+        }
+        
+        .footer {
+            text-align: center;
+            color: var(--secondary-color);
+            font-size: 0.85rem;
+            margin-top: 2rem;
+            margin-bottom: 2rem;
+        }
+        
+        /* Helper classes */
+        .text-primary { color: var(--primary-color) !important; }
+        .text-success { color: var(--success-color) !important; }
+        .text-warning { color: var(--warning-color) !important; }
+        .text-danger { color: var(--danger-color) !important; }
+        
+        /* Responsive adjustments */
+        @media (max-width: 768px) {
+            .risk-details {
+                flex-direction: column;
+            }
+            
+            .risk-stat {
+                margin: 0.5rem 0;
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="header text-center">
+        <div class="container">
+            <h1 class="display-4">Clinical Diabetes Risk Assessment</h1>
+            <p class="lead">AI-powered analysis with medical-grade insights</p>
+        </div>
+    </div>
+
+    <div class="container">
+        <div class="form-card">
+            <form id="predictionForm">
+                <div class="form-section">
+                    <h4 class="section-title"><i class="bi bi-person-circle"></i> Personal Information</h4>
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">Age (years)</label>
+                            <input type="number" class="form-control" name="age" id="age" required min="18" max="100">
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">Gender</label>
+                            <select class="form-select" name="gender" id="gender" required>
+                                <option value="">Select gender</option>
+                                <option value="Male">Male</option>
+                                <option value="Female">Female</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="form-section">
+                    <h4 class="section-title"><i class="bi bi-heart-pulse"></i> Clinical Measurements</h4>
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">Glucose Level (mg/dL) <i class="bi bi-info-circle tooltip-icon" title="Fasting blood glucose level. Normal: <100, Prediabetic: 100-125, Diabetic: ≥126"></i></label>
+                            <input type="number" class="form-control" name="glucose" id="glucose" required step="1" min="70" max="300">
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">Blood Pressure (mmHg) <i class="bi bi-info-circle tooltip-icon" title="Diastolic blood pressure. Normal: <120, Elevated: 120-129, Stage 1: 130-139, Stage 2: ≥140"></i></label>
+                            <input type="number" class="form-control" name="blood_pressure" id="blood_pressure" required min="60" max="200">
+                        </div>
+                    </div>
+                    
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">BMI <i class="bi bi-info-circle tooltip-icon" title="Body Mass Index. Underweight: <18.5, Normal: 18.5-24.9, Overweight: 25-29.9, Obese: ≥30"></i></label>
+                            <input type="number" class="form-control" name="bmi" id="bmi" required step="0.1" min="15" max="50">
+                            <small class="text-muted">Weight (kg) / (Height (m))²</small>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">Family History <i class="bi bi-info-circle tooltip-icon" title="Do you have a first-degree relative (parent or sibling) with diabetes?"></i></label>
+                            <select class="form-select" name="family_history" id="family_history" required>
+                                <option value="">Select option</option>
+                                <option value="1">Yes</option>
+                                <option value="0">No</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="form-section">
+                    <h4 class="section-title"><i class="bi bi-activity"></i> Lifestyle Factors</h4>
+                    <div class="row">
+                        <div class="col-md-12 mb-3">
+                            <label class="form-label">Physical Activity Level <i class="bi bi-info-circle tooltip-icon" title="Low: <60 min/week, Moderate: 60-150 min/week, High: >150 min/week of moderate exercise"></i></label>
+                            <select class="form-select" name="physical_activity" id="physical_activity" required>
+                                <option value="">Select activity level</option>
+                                <option value="Low">Low (< 60 min/week)</option>
+                                <option value="Moderate">Moderate (60-150 min/week)</option>
+                                <option value="High">High (> 150 min/week)</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="text-center mt-4">
+                    <div class="row">
+                        <div class="col-md-6 mb-3 mb-md-0">
+                            <button type="button" class="btn btn-outline-secondary w-100" id="loadSampleBtn">
+                                <i class="bi bi-clipboard-data"></i> Load Sample Data
+                            </button>
+                        </div>
+                        <div class="col-md-6">
+                            <button type="submit" class="btn btn-primary w-100">
+                                <i class="bi bi-search-heart"></i> Analyze Risk
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </form>
+        </div>
+
+        <div class="result-card" id="resultCard">
+            <h3 class="text-center mb-4">Clinical Analysis Results</h3>
+            
+            <div class="risk-summary text-center mb-4">
+                <div id="riskBadgeContainer"></div>
+                <div class="risk-meter mt-3">
+                    <div class="risk-level" id="riskMeter"></div>
+                </div>
+                <p class="mt-3" id="riskDescription"></p>
+                
+                <div class="risk-details">
+                    <div class="risk-stat">
+                        <h4>Risk Score</h4>
+                        <p id="riskScore">--</p>
+                    </div>
+                    <div class="risk-stat">
+                        <h4>Probability</h4>
+                        <p id="riskProbability">--</p>
+                    </div>
+                    <div class="risk-stat">
+                        <h4>Confidence</h4>
+                        <p id="riskConfidence">--</p>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="clinical-insights mt-4">
+                <h4 class="section-title"><i class="bi bi-clipboard2-pulse"></i> Clinical Insights</h4>
+                <div id="clinicalInsightsList"></div>
+            </div>
+
+            <div class="feature-importance mt-4">
+                <h4 class="section-title"><i class="bi bi-graph-up"></i> Key Risk Factors</h4>
+                <div id="factorsList"></div>
+            </div>
+
+            <div class="recommendations mt-4">
+                <h4 class="section-title"><i class="bi bi-lightbulb"></i> Personalized Recommendations</h4>
+                <div id="recommendationsList"></div>
+            </div>
+            
+            <div class="disclaimer mt-4 pt-3 border-top">
+                <p class="small text-secondary">
+                    <i class="bi bi-exclamation-triangle"></i> <strong>Medical Disclaimer:</strong> This assessment is for informational purposes only and does not replace professional medical advice. Always consult with a healthcare provider for proper diagnosis and treatment.
+                </p>
+            </div>
+        </div>
+    </div>
+    
+    <footer class="footer">
+        <div class="container">
+            <p>Advanced Diabetes Risk Assessment Tool | Using Clinical Threshold Integration</p>
+        </div>
+    </footer>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        // Initialize tooltips
+        document.addEventListener('DOMContentLoaded', function() {
+            const tooltips = document.querySelectorAll('.tooltip-icon');
+            tooltips.forEach(tooltip => {
+                const title = tooltip.getAttribute('title');
+                tooltip.setAttribute('data-bs-toggle', 'tooltip');
+                tooltip.setAttribute('data-bs-placement', 'top');
+                tooltip.setAttribute('data-bs-title', title);
+                tooltip.removeAttribute('title');
+            });
+            
+            // Initialize Bootstrap tooltips
+            const tooltipTriggerList = document.querySelectorAll('[data-bs-toggle="tooltip"]');
+            const tooltipList = [...tooltipTriggerList].map(tooltipTriggerEl => new bootstrap.Tooltip(tooltipTriggerEl));
+        });
+        
+        // Form submission
+        document.getElementById('predictionForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            
+            // Show loading state
+            const submitBtn = e.target.querySelector('button[type="submit"]');
+            const originalBtnText = submitBtn.innerHTML;
+            submitBtn.disabled = true;
+            submitBtn.innerHTML = '<span class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span> Analyzing...';
+            
+            // Get form data
+            const form = e.target;
+            const formData = new FormData(form);
+            const data = Object.fromEntries(formData.entries());
+            
+            try {
+                const response = await fetch('/predict', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify(data)
+                });
+
+                const result = await response.json();
+                
+                // Reset button state
+                submitBtn.disabled = false;
+                submitBtn.innerHTML = originalBtnText;
+                
+                if (result.success) {
+                    showResults(result);
+                } else {
+                    alert(`Error: ${result.error || 'Unknown error occurred'}`);
+                }
+            } catch (error) {
+                console.error('Error:', error);
+                alert('An error occurred. Please try again.');
+                
+                // Reset button state
+                submitBtn.disabled = false;
+                submitBtn.innerHTML = originalBtnText;
+            }
+        });
+        
+        // Load sample data
+        document.getElementById('loadSampleBtn').addEventListener('click', async () => {
+            try {
+                const response = await fetch('/api/sample');
+                const samples = await response.json();
+                
+                // Use moderate risk sample by default
+                const sample = samples.moderate_risk;
+                
+                // Fill form fields
+                document.getElementById('age').value = sample.age;
+                document.getElementById('gender').value = sample.gender;
+                document.getElementById('glucose').value = sample.glucose;
+                document.getElementById('blood_pressure').value = sample.blood_pressure;
+                document.getElementById('bmi').value = sample.bmi;
+                document.getElementById('family_history').value = sample.family_history;
+                document.getElementById('physical_activity').value = sample.physical_activity;
+                
+            } catch (error) {
+                console.error('Error loading sample data:', error);
+                alert('Could not load sample data. Please try again.');
+            }
+        });
+        
+        function showResults(result) {
+            const resultCard = document.getElementById('resultCard');
+            const riskMeter = document.getElementById('riskMeter');
+            const riskBadgeContainer = document.getElementById('riskBadgeContainer');
+            const riskDescription = document.getElementById('riskDescription');
+            const riskScore = document.getElementById('riskScore');
+            const riskProbability = document.getElementById('riskProbability');
+            const riskConfidence = document.getElementById('riskConfidence');
+            const factorsList = document.getElementById('factorsList');
+            const recommendationsList = document.getElementById('recommendationsList');
+            const clinicalInsightsList = document.getElementById('clinicalInsightsList');
+
+            // Show the result card
+            resultCard.style.display = 'block';
+            resultCard.scrollIntoView({ behavior: 'smooth' });
+
+            // Update risk meter
+            const riskPercentage = result.probability * 100;
+            riskMeter.style.width = `${riskPercentage}%`;
+            riskMeter.style.background = result.risk_color;
+
+            // Update risk badge
+            let badgeClass = '';
+            if (result.risk_level === 'Low') {
+                badgeClass = 'low';
+            } else if (result.risk_level === 'Moderate') {
+                badgeClass = 'moderate';
+            } else {
+                badgeClass = 'high';
+            }
+            
+            riskBadgeContainer.innerHTML = `<span class="risk-badge ${badgeClass}">${result.risk_level} Risk</span>`;
+
+            // Update risk description
+            const descriptions = {
+                'Low': 'Your risk level is low. Continue maintaining your healthy lifestyle.',
+                'Moderate': 'You have a moderate risk. Consider making lifestyle changes and consult a healthcare provider.',
+                'High': 'Your risk level is high. Please consult a healthcare provider for proper evaluation.'
+            };
+            
+            riskDescription.textContent = descriptions[result.risk_level];
+
+            // Update risk stats
+            riskScore.textContent = result.input.risk_score || '-';
+            riskProbability.textContent = `${riskPercentage.toFixed(1)}%`;
+            riskConfidence.textContent = `${(result.confidence * 100).toFixed(1)}%`;
+            
+            // Update clinical insights
+            clinicalInsightsList.innerHTML = '';
+            if (result.clinical_insights && result.clinical_insights.length > 0) {
+                result.clinical_insights.forEach(insight => {
+                    const insightDiv = document.createElement('div');
+                    insightDiv.className = `clinical-insight ${insight.type}`;
+                    
+                    let icon = '';
+                    if (insight.type === 'warning' || insight.type === 'danger') {
+                        icon = '<i class="bi bi-exclamation-triangle-fill"></i> ';
+                    } else if (insight.type === 'caution') {
+                        icon = '<i class="bi bi-exclamation-circle-fill"></i> ';
+                    } else {
+                        icon = '<i class="bi bi-info-circle-fill"></i> ';
+                    }
+                    
+                    insightDiv.innerHTML = `
+                        <h5 class="mb-1">${icon}${insight.message}</h5>
+                        <p class="mb-0">${insight.recommendation}</p>
+                    `;
+                    
+                    clinicalInsightsList.appendChild(insightDiv);
+                });
+            } else {
+                clinicalInsightsList.innerHTML = '<p>No significant clinical insights identified.</p>';
+            }
+
+            // Update feature importance
+            factorsList.innerHTML = '';
+            if (result.feature_importance) {
+                // Convert to array for sorting
+                const features = Object.entries(result.feature_importance)
+                    .sort((a, b) => b[1] - a[1])
+                    .slice(0, 5); // Show top 5
+                
+                features.forEach(([feature, importance]) => {
+                    const featureDiv = document.createElement('div');
+                    featureDiv.className = 'factor-container';
+                    
+                    featureDiv.innerHTML = `
+                        <div class="d-flex justify-content-between">
+                            <strong>${formatFeatureName(feature)}</strong>
+                            <span>${(importance * 100).toFixed(1)}%</span>
+                        </div>
+                        <div class="factor-bar">
+                            <div class="factor-value" style="width: ${importance * 100}%"></div>
+                        </div>
+                    `;
+                    
+                    factorsList.appendChild(featureDiv);
+                });
+            }
+
+            // Update recommendations
+            recommendationsList.innerHTML = '';
+            if (result.recommendations && result.recommendations.length > 0) {
+                result.recommendations.forEach(rec => {
+                    const recDiv = document.createElement('div');
+                    recDiv.className = 'recommendation-item';
+                    recDiv.innerHTML = `
+                        <i class="bi bi-check-circle-fill"></i>
+                        <span>${rec}</span>
+                    `;
+                    recommendationsList.appendChild(recDiv);
+                });
+            }
+        }
+
+        function formatFeatureName(feature) {
+            return feature
+                .replace('_', ' ')
+                .replace(/([A-Z])/g, ' $1')
+                .replace(/^./, str => str.toUpperCase())
+                .replace('Mg DL', 'mg/dL')
+                .replace('Mm Hg', 'mmHg');
+        }
+    </script>
+</body>
+</html>

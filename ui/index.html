@@ -1,0 +1,358 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>डायबिटीज़ जोखिम पूर्वानुमान | Diabetes Risk Predictor</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Arial', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 600px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+            overflow: hidden;
+        }
+        
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+        
+        .header h1 {
+            font-size: 28px;
+            margin-bottom: 10px;
+        }
+        
+        .header p {
+            font-size: 16px;
+            opacity: 0.9;
+        }
+        
+        .form-container {
+            padding: 40px;
+        }
+        
+        .input-group {
+            margin-bottom: 25px;
+        }
+        
+        .input-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: bold;
+            color: #333;
+            font-size: 14px;
+        }
+        
+        .input-group input {
+            width: 100%;
+            padding: 15px;
+            border: 2px solid #e1e5e9;
+            border-radius: 8px;
+            font-size: 16px;
+            transition: border-color 0.3s;
+        }
+        
+        .input-group input:focus {
+            border-color: #667eea;
+            outline: none;
+        }
+        
+        .btn-predict {
+            width: 100%;
+            padding: 18px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 18px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: transform 0.2s;
+        }
+        
+        .btn-predict:hover {
+            transform: translateY(-2px);
+        }
+        
+        .btn-predict:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+        
+        .result {
+            margin-top: 30px;
+            padding: 20px;
+            border-radius: 8px;
+            text-align: center;
+            font-weight: bold;
+            font-size: 16px;
+            min-height: 60px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .result.low-risk {
+            background: #d4edda;
+            color: #155724;
+            border: 2px solid #c3e6cb;
+        }
+        
+        .result.high-risk {
+            background: #f8d7da;
+            color: #721c24;
+            border: 2px solid #f5c6cb;
+        }
+        
+        .result.error {
+            background: #fff3cd;
+            color: #856404;
+            border: 2px solid #ffeaa7;
+        }
+        
+        .loading {
+            color: #667eea;
+        }
+        
+        .info-box {
+            background: #e3f2fd;
+            border: 1px solid #bbdefb;
+            border-radius: 8px;
+            padding: 15px;
+            margin-bottom: 25px;
+        }
+        
+        .info-box h3 {
+            color: #1565c0;
+            margin-bottom: 10px;
+        }
+        
+        .info-box p {
+            color: #424242;
+            font-size: 14px;
+            line-height: 1.5;
+        }
+        
+        @media (max-width: 768px) {
+            .container {
+                margin: 10px;
+                border-radius: 10px;
+            }
+            
+            .header {
+                padding: 20px;
+            }
+            
+            .form-container {
+                padding: 25px;
+            }
+            
+            .header h1 {
+                font-size: 24px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🩺 डायबिटीज़ जोखिम पूर्वानुमान</h1>
+            <p>Diabetes Risk Predictor</p>
+        </div>
+        
+        <div class="form-container">
+            <div class="info-box">
+                <h3>📋 कैसे उपयोग करें | How to Use</h3>
+                <p>सभी फील्ड भरें और "पूर्वानुमान करें" पर क्लिक करें। Fill all fields and click "Predict" to get your diabetes risk assessment.</p>
+            </div>
+            
+            <form id="predictForm">
+                <div class="input-group">
+                    <label for="pregnancies">गर्भावस्था | Pregnancies</label>
+                    <input type="number" id="pregnancies" name="pregnancies" 
+                           placeholder="Number of times pregnant" min="0" max="20" required>
+                </div>
+                
+                <div class="input-group">
+                    <label for="glucose">ग्लूकोज़ | Glucose (mg/dL)</label>
+                    <input type="number" id="glucose" name="glucose" 
+                           placeholder="Plasma glucose concentration" min="0" max="300" required>
+                </div>
+                
+                <div class="input-group">
+                    <label for="bloodpressure">ब्लड प्रेशर | Blood Pressure (mm Hg)</label>
+                    <input type="number" id="bloodpressure" name="bloodpressure" 
+                           placeholder="Diastolic blood pressure" min="0" max="200" required>
+                </div>
+                
+                <div class="input-group">
+                    <label for="skinthickness">त्वचा मोटाई | Skin Thickness (mm)</label>
+                    <input type="number" id="skinthickness" name="skinthickness" 
+                           placeholder="Triceps skin fold thickness" min="0" max="100" required>
+                </div>
+                
+                <div class="input-group">
+                    <label for="insulin">इंसुलिन | Insulin (mu U/ml)</label>
+                    <input type="number" id="insulin" name="insulin" 
+                           placeholder="2-Hour serum insulin" min="0" max="1000" required>
+                </div>
+                
+                <div class="input-group">
+                    <label for="bmi">बीएमआई | BMI</label>
+                    <input type="number" id="bmi" name="bmi" step="0.1"
+                           placeholder="Body mass index" min="10" max="60" required>
+                </div>
+                
+                <div class="input-group">
+                    <label for="dpf">परिवारिक इतिहास | Diabetes Pedigree Function</label>
+                    <input type="number" id="dpf" name="dpf" step="0.001"
+                           placeholder="Diabetes pedigree function" min="0" max="3" required>
+                </div>
+                
+                <div class="input-group">
+                    <label for="age">आयु | Age (years)</label>
+                    <input type="number" id="age" name="age" 
+                           placeholder="Age in years" min="1" max="120" required>
+                </div>
+                
+                <button type="submit" class="btn-predict">
+                    🔮 पूर्वानुमान करें | Predict Risk
+                </button>
+            </form>
+            
+            <div id="result" class="result" style="display: none;"></div>
+        </div>
+    </div>
+
+    <script>
+        document.getElementById('predictForm').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            
+            const submitBtn = document.querySelector('.btn-predict');
+            const resultDiv = document.getElementById('result');
+            
+            // Show loading state
+            submitBtn.disabled = true;
+            submitBtn.textContent = '⏳ विश्लेषण हो रहा है... | Analyzing...';
+            resultDiv.style.display = 'block';
+            resultDiv.className = 'result loading';
+            resultDiv.textContent = 'कृपया प्रतीक्षा करें... | Please wait...';
+            
+            try {
+                // Collect form data
+                const formData = new FormData(e.target);
+                const features = [
+                    parseFloat(formData.get('pregnancies')) || 0,
+                    parseFloat(formData.get('glucose')) || 0,
+                    parseFloat(formData.get('bloodpressure')) || 0,
+                    parseFloat(formData.get('skinthickness')) || 0,
+                    parseFloat(formData.get('insulin')) || 0,
+                    parseFloat(formData.get('bmi')) || 0,
+                    parseFloat(formData.get('dpf')) || 0,
+                    parseFloat(formData.get('age')) || 0
+                ];
+                
+                // Make prediction request
+                const response = await fetch('http://localhost:5000/predict', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({ features: features })
+                });
+                
+                const data = await response.json();
+                
+                if (data.error) {
+                    resultDiv.className = 'result error';
+                    resultDiv.textContent = `❌ Error: ${data.error}`;
+                } else {
+                    const risk = (data.risk * 100).toFixed(1);
+                    const isHighRisk = data.risk > 0.5;
+                    
+                    resultDiv.className = `result ${isHighRisk ? 'high-risk' : 'low-risk'}`;
+                    
+                    if (isHighRisk) {
+                        resultDiv.innerHTML = `
+                            <div>
+                                <div>🚨 उच्च जोखिम | HIGH RISK</div>
+                                <div>जोखिम स्तर: ${risk}%</div>
+                                <div style="font-size: 14px; margin-top: 10px;">
+                                    कृपया डॉक्टर से सलाह लें | Please consult a doctor
+                                </div>
+                            </div>
+                        `;
+                    } else {
+                        resultDiv.innerHTML = `
+                            <div>
+                                <div>✅ कम जोखिम | LOW RISK</div>
+                                <div>जोखिम स्तर: ${risk}%</div>
+                                <div style="font-size: 14px; margin-top: 10px;">
+                                    स्वस्थ जीवनशैली बनाए रखें | Maintain healthy lifestyle
+                                </div>
+                            </div>
+                        `;
+                    }
+                }
+            } catch (error) {
+                resultDiv.className = 'result error';
+                resultDiv.textContent = `❌ Network error: ${error.message}`;
+            } finally {
+                // Reset button
+                submitBtn.disabled = false;
+                submitBtn.textContent = '🔮 पूर्वानुमान करें | Predict Risk';
+            }
+        });
+        
+        // Auto-fill with sample data for demo
+        function fillSampleData() {
+            document.getElementById('pregnancies').value = '1';
+            document.getElementById('glucose').value = '85';
+            document.getElementById('bloodpressure').value = '66';
+            document.getElementById('skinthickness').value = '29';
+            document.getElementById('insulin').value = '0';
+            document.getElementById('bmi').value = '26.6';
+            document.getElementById('dpf').value = '0.351';
+            document.getElementById('age').value = '31';
+        }
+        
+        // Add sample data button for demo purposes
+        document.addEventListener('DOMContentLoaded', function() {
+            const sampleBtn = document.createElement('button');
+            sampleBtn.textContent = '📝 नमूना डेटा भरें | Fill Sample Data';
+            sampleBtn.type = 'button';
+            sampleBtn.style.cssText = `
+                width: 100%;
+                padding: 10px;
+                background: #28a745;
+                color: white;
+                border: none;
+                border-radius: 5px;
+                margin-bottom: 20px;
+                cursor: pointer;
+            `;
+            sampleBtn.onclick = fillSampleData;
+            
+            const form = document.getElementById('predictForm');
+            form.insertBefore(sampleBtn, form.firstChild);
+        });
+    </script>
+</body>
+</html>
